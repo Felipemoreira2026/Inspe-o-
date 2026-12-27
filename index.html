@@ -435,5 +435,46 @@ window.desenharBarras = function(titulo, dados){
   html += '</div>';
   return html;
 };
+</script><script>
+// Gráficos com todos os itens do formulário
+window.gerarGraficos = function(){
+  let area = document.getElementById('graficos');
+  if(!area){
+    area = document.createElement('div');
+    area.id = 'graficos';
+    document.getElementById('telaInicio').appendChild(area);
+  }
+  const inspecoes = JSON.parse(localStorage.getItem('inspecoes') || '[]');
+  const rncs = [];
+  inspecoes.forEach(i => (i.rncs || []).forEach(r => rncs.push({
+    'Situação': r.situacao || 'Aberta',
+    'Enquadramento (NR)': r.nr || 'Não informado',
+    'Empresa': i.empresa || 'Não informado',
+    'Obra / local': i.obra || 'Não informado',
+    'Área': i.area || 'Não informado',
+    'Risco': r.risco || 'Não informado',
+    'Responsável': r.responsavel || 'Não informado',
+    'Prazo': r.prazo || 'Não informado',
+    'Título do desvio': r.titulo || 'Não informado',
+    'Inspetor': i.inspetor || 'Não informado',
+    'Data': i.data || 'Não informado'
+  })));
+  if(!rncs.length){
+    area.innerHTML = '<p>Ainda não há RNC salva pra gerar gráfico.</p>';
+    area.scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  function contar(campo){
+    const total = {};
+    rncs.forEach(r => total[r[campo]] = (total[r[campo]] || 0) + 1);
+    return total;
+  }
+  let html = '<p><b>' + inspecoes.length + '</b> inspeção(ões) e <b>' + rncs.length + '</b> RNC(s) no total.</p>';
+  Object.keys(rncs[0]).forEach(campo => {
+    html += desenharBarras('RNCs por ' + campo.toLowerCase(), contar(campo));
+  });
+  area.innerHTML = html;
+  area.scrollIntoView({behavior:'smooth'});
+};
 </script></body>
 </html>
