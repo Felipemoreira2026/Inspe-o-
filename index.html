@@ -552,5 +552,25 @@ window.desenharBarras = function(titulo, dados){
   html += '</div>';
   return html;
 };
+</script><script>
+// Barras verticais finas, largura travada
+window.desenharBarras = function(titulo, dados){
+  const cores = ['#2563eb','#f59e0b','#16a34a','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d'];
+  const entradas = Object.entries(dados).sort((a,b) => b[1] - a[1]);
+  const maior = Math.max(...entradas.map(e => e[1]), 1);
+  let html = '<h3 style="margin:22px 0 6px;font-size:16px;color:#0d2a4a">' + titulo + '</h3>';
+  html += '<div style="display:flex;align-items:flex-end;gap:18px;border-bottom:2px solid #9ca3af;padding:14px 10px 0;min-height:205px">';
+  entradas.forEach(([nome, valor], i) => {
+    const altura = Math.max(Math.round(valor / maior * 155), 14);
+    html += '<div style="flex:1;text-align:center;min-width:0">' +
+      '<div style="font-weight:bold;font-size:15px;color:#111827;margin-bottom:5px">' + valor + '</div>' +
+      '<svg viewBox="0 0 34 100" preserveAspectRatio="none" style="display:block;margin:0 auto;width:34px !important;height:' + altura + 'px !important;max-width:34px !important">' +
+      '<rect x="0" y="0" width="34" height="100" rx="4" fill="' + cores[i % cores.length] + '"></rect></svg>' +
+      '<div style="font-size:12px;color:#374151;margin-top:7px;line-height:1.25;word-break:break-word">' + nome + '</div>' +
+      '</div>';
+  });
+  html += '</div>';
+  return html;
+};
 </script></body>
 </html>
