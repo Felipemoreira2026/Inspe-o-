@@ -636,5 +636,32 @@ window.desenharBarras = function(titulo, dados){
   html += '</div>';
   return html;
 };
+</script><script>
+// Cabeçalho com logo do SESI
+(function(){
+  if(document.getElementById('cabecalhoSesi')) return;
+  const cabecalho = document.createElement('div');
+  cabecalho.id = 'cabecalhoSesi';
+  cabecalho.style.cssText = 'background:#fff;border-bottom:3px solid #f58220;padding:12px 14px;display:flex;align-items:center;gap:12px;font-family:Arial,sans-serif';
+  cabecalho.innerHTML =
+    '<div style="flex:none;text-align:center">' +
+      '<div style="font-size:30px;font-weight:900;font-style:italic;letter-spacing:-2px;color:#0057a8;line-height:1">SESI</div>' +
+      '<div style="height:4px;background:#f58220;border-radius:4px;margin-top:3px"></div>' +
+    '</div>' +
+    '<div style="width:1px;align-self:stretch;background:#d1d5db;flex:none"></div>' +
+    '<div style="flex:1;min-width:0">' +
+      '<div style="font-size:11px;letter-spacing:2px;color:#6b7280;font-weight:bold">PROJETO EK2G &bull; MONTES CLAROS/MG</div>' +
+      '<div style="font-size:26px;font-weight:900;color:#0d2a4a;line-height:1.15">Inspeção Diária</div>' +
+    '</div>' +
+    '<div style="flex:none;text-align:center">' +
+      '<div style="font-size:30px;font-weight:900;font-style:italic;letter-spacing:-2px;line-height:1">' +
+        '<span style="color:#0b3d91">EK</span><span style="color:#f58220">2</span><span style="color:#0b3d91">G</span>' +
+      '</div>' +
+      '<svg viewBox="0 0 90 14" style="width:82px !important;height:13px !important;max-width:82px !important;display:block;margin:1px auto 0">' +
+        '<path d="M3,11 Q45,-4 87,7" fill="none" stroke="#f58220" stroke-width="4" stroke-linecap="round"></path>' +
+      '</svg>' +
+    '</div>';
+  document.body.insertBefore(cabecalho, document.body.firstChild);
+})();
 </script></body>
 </html>
