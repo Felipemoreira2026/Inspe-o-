@@ -696,5 +696,89 @@ window.desenharBarras = function(titulo, dados){
     '<img src="IMG-20261227-WA0070.webp" alt="SESI - Projeto EK2G - Inspeção Diária" ' +
     'style="width:100% !important;height:auto !important;max-width:100% !important;display:block">';
 })();
+</script><script>
+// Campos de assinatura deslizando o dedo
+(function(){
+  if(document.getElementById('areaAssinaturas')) return;
+
+  const area = document.createElement('div');
+  area.id = 'areaAssinaturas';
+  area.style.cssText = 'background:#fff;border-radius:12px;padding:14px;margin:14px 0;font-family:Arial,sans-serif';
+
+  function criarCampo(titulo, chave){
+    return '<div style="margin-bottom:16px">' +
+      '<div style="font-weight:bold;color:#0d2a4a;margin-bottom:6px">' + titulo + '</div>' +
+      '<canvas id="canvas_' + chave + '" width="640" height="220" ' +
+        'style="width:100% !important;height:150px !important;max-width:100% !important;display:block;background:#fff;border:2px dashed #9ca3af;border-radius:10px;touch-action:none"></canvas>' +
+      '<button type="button" onclick="limparAssinatura(\'' + chave + '\')" ' +
+        'style="width:100%;padding:10px;margin-top:8px;border:0;border-radius:8px;background:#e5e7eb;color:#111827;font-weight:bold">Apagar assinatura</button>' +
+      '</div>';
+  }
+
+  area.innerHTML = '<h3 style="margin-top:0;color:#0d2a4a">Assinaturas</h3>' +
+    criarCampo('Assinatura do inspetor', 'inspetor') +
+    criarCampo('Assinatura do responsável', 'responsavel');
+
+  const botoes = Array.from(document.querySelectorAll('button'));
+  const salvar = botoes.find(b => b.textContent.toLowerCase().includes('salvar inspe'));
+  if(salvar && salvar.parentNode){
+    salvar.parentNode.insertBefore(area, salvar);
+  } else {
+    document.body.appendChild(area);
+  }
+
+  window.limparAssinatura = function(chave){
+    const canvas = document.getElementById('canvas_' + chave);
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    localStorage.removeItem('assinatura_' + chave);
+  };
+
+  ['inspetor', 'responsavel'].forEach(function(chave){
+    const canvas = document.getElementById('canvas_' + chave);
+    const ctx = canvas.getContext('2d');
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#111827';
+
+    const salva = localStorage.getItem('assinatura_' + chave);
+    if(salva){
+      const img = new Image();
+      img.onload = function(){ ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
+      img.src = salva;
+    }
+
+    let desenhando = false;
+    function posicao(e){
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - r.left) * canvas.width / r.width,
+        y: (e.clientY - r.top) * canvas.height / r.height
+      };
+    }
+    canvas.addEventListener('pointerdown', function(e){
+      desenhando = true;
+      canvas.setPointerCapture(e.pointerId);
+      const p = posicao(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      e.preventDefault();
+    });
+    canvas.addEventListener('pointermove', function(e){
+      if(!desenhando) return;
+      const p = posicao(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      e.preventDefault();
+    });
+    function terminar(){
+      if(!desenhando) return;
+      desenhando = false;
+      localStorage.setItem('assinatura_' + chave, canvas.toDataURL('image/png'));
+    }
+    canvas.addEventListener('pointerup', terminar);
+    canvas.addEventListener('pointercancel', terminar);
+  });
+})();
 </script></body>
 </html>
