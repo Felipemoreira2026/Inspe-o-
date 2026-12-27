@@ -830,5 +830,93 @@ window.desenharBarras = function(titulo, dados){
     if(campo) campo.value = nomeInspetor.value;
   });
 })();
+</script><script>
+// RNCs em abas: RNC 01, RNC 02, RNC 03...
+(function(){
+  let abaAtiva = 0;
+  let quantidadeAnterior = -1;
+
+  function blocosRNC(){
+    const candidatos = Array.from(document.querySelectorAll('div, section, fieldset')).filter(function(el){
+      const texto = el.innerText || '';
+      return /RNC\s*0?\d+/.test(texto) && texto.includes('Título do desvio');
+    });
+    return candidatos.filter(function(el){
+      return !candidatos.some(function(outro){
+        return outro !== el && el.contains(outro);
+      });
+    });
+  }
+
+  function mostrarAba(indice){
+    const blocos = blocosRNC();
+    if(!blocos.length) return;
+    abaAtiva = Math.min(indice, blocos.length - 1);
+    blocos.forEach(function(bloco, i){
+      bloco.style.display = i === abaAtiva ? 'block' : 'none';
+    });
+    document.querySelectorAll('.abaRNC').forEach(function(botao, i){
+      const ativa = i === abaAtiva;
+      botao.style.background = ativa ? '#0d2a4a' : '#e5e7eb';
+      botao.style.color = ativa ? '#fff' : '#111827';
+    });
+  }
+  window.mostrarAbaRNC = mostrarAba;
+
+  window.novaAbaRNC = function(){
+    const botoes = Array.from(document.querySelectorAll('button'));
+    const adicionar = botoes.find(function(b){
+      const t = b.textContent.toLowerCase();
+      return !b.classList.contains('abaRNC') && b.id !== 'botaoNovaRNC' &&
+        ((t.includes('adicionar') && t.includes('rnc')) || t.includes('nova rnc'));
+    });
+    if(adicionar){
+      adicionar.click();
+    } else {
+      const blocos = blocosRNC();
+      if(!blocos.length) return;
+      const copia = blocos[blocos.length - 1].cloneNode(true);
+      copia.querySelectorAll('input, textarea, select').forEach(function(campo){
+        if(campo.type === 'file') campo.value = '';
+        else if(campo.tagName === 'SELECT') campo.selectedIndex = 0;
+        else campo.value = '';
+      });
+      blocos[blocos.length - 1].parentNode.insertBefore(copia, blocos[blocos.length - 1].nextSibling);
+    }
+    setTimeout(function(){
+      quantidadeAnterior = -1;
+      montarAbas();
+      mostrarAba(blocosRNC().length - 1);
+    }, 300);
+  };
+
+  function montarAbas(){
+    const blocos = blocosRNC();
+    if(!blocos.length || blocos.length === quantidadeAnterior) return;
+    quantidadeAnterior = blocos.length;
+
+    let barra = document.getElementById('barraAbasRNC');
+    if(!barra){
+      barra = document.createElement('div');
+      barra.id = 'barraAbasRNC';
+      barra.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;font-family:Arial,sans-serif';
+      blocos[0].parentNode.insertBefore(barra, blocos[0]);
+    }
+
+    let html = '';
+    blocos.forEach(function(bloco, i){
+      const numero = String(i + 1).padStart(2, '0');
+      html += '<button type="button" class="abaRNC" onclick="mostrarAbaRNC(' + i + ')" ' +
+        'style="flex:1;min-width:82px;padding:12px 8px;border:0;border-radius:9px;font-weight:bold;font-size:15px">RNC ' + numero + '</button>';
+    });
+    html += '<button type="button" id="botaoNovaRNC" onclick="novaAbaRNC()" ' +
+      'style="flex:1;min-width:110px;padding:12px 8px;border:0;border-radius:9px;background:#f58220;color:#fff;font-weight:bold;font-size:15px">+ Nova RNC</button>';
+    barra.innerHTML = html;
+    mostrarAba(abaAtiva);
+  }
+
+  montarAbas();
+  setInterval(montarAbas, 700);
+})();
 </script></body>
 </html>
