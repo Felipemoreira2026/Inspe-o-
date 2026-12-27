@@ -663,5 +663,24 @@ window.desenharBarras = function(titulo, dados){
     '</div>';
   document.body.insertBefore(cabecalho, document.body.firstChild);
 })();
+</script><script>
+// Cabeçalho com imagem original e SESI no início
+(function(){
+  let cabecalho = document.getElementById('cabecalhoSesi');
+  if(!cabecalho){
+    cabecalho = document.createElement('div');
+    cabecalho.id = 'cabecalhoSesi';
+    document.body.insertBefore(cabecalho, document.body.firstChild);
+  }
+  cabecalho.style.cssText = 'background:#fff;border-bottom:3px solid #f58220;padding:10px 12px;display:flex;align-items:center;gap:12px;font-family:Arial,sans-serif';
+  cabecalho.innerHTML =
+    '<div style="flex:none;text-align:center">' +
+      '<div style="font-size:28px;font-weight:900;font-style:italic;letter-spacing:-2px;color:#0057a8;line-height:1">SESI</div>' +
+      '<div style="height:4px;background:#f58220;border-radius:4px;margin-top:3px"></div>' +
+    '</div>' +
+    '<div style="width:1px;align-self:stretch;background:#d1d5db;flex:none"></div>' +
+    '<img src="IMG-20261227-WA0070.webp" alt="Projeto EK2G - Inspeção Diária" ' +
+      'style="flex:1;min-width:0;width:calc(100% - 92px) !important;height:auto !important;max-width:calc(100% - 92px) !important;display:block">';
+})();
 </script></body>
 </html>
