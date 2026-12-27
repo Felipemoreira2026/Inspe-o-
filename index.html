@@ -476,5 +476,34 @@ window.gerarGraficos = function(){
   area.innerHTML = html;
   area.scrollIntoView({behavior:'smooth'});
 };
+</script><script>
+// Abrir gráficos em página separada
+const gerarGraficosAnterior = window.gerarGraficos;
+window.gerarGraficos = function(){
+  gerarGraficosAnterior();
+  const conteudo = document.getElementById('graficos').innerHTML;
+  const pagina = window.open('', '_blank');
+  if(!pagina){
+    alert('O navegador bloqueou a página dos gráficos. Permita pop-ups e tente de novo.');
+    return;
+  }
+  pagina.document.write(
+    '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>Gráficos das Inspeções</title>' +
+    '<style>body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#222}' +
+    'header{background:#0d2a4a;color:#fff;padding:16px;font-size:20px;font-weight:bold}' +
+    'main{max-width:700px;margin:auto;padding:14px}' +
+    '.card{background:#fff;border-radius:12px;padding:14px}' +
+    'button{width:100%;padding:13px;margin-top:12px;border:0;border-radius:9px;background:#0d2a4a;color:#fff;font-size:16px;font-weight:bold}' +
+    '@media print{button{display:none}body{background:#fff}}</style></head><body>' +
+    '<header>Gráficos das Inspeções</header><main><div class="card">' +
+    conteudo +
+    '<button onclick="window.print()">Imprimir / salvar em PDF</button>' +
+    '<button onclick="window.close()">Voltar</button>' +
+    '</div></main></body></html>'
+  );
+  pagina.document.close();
+};
 </script></body>
 </html>
