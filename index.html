@@ -572,5 +572,15 @@ window.desenharBarras = function(titulo, dados){
   html += '</div>';
   return html;
 };
+</script><script>
+// Liberar foto da galeria além da câmera
+function liberarGaleria(){
+  document.querySelectorAll('input[type="file"]').forEach(function(campo){
+    campo.removeAttribute('capture');
+    if(!campo.accept) campo.accept = 'image/*';
+  });
+}
+liberarGaleria();
+setInterval(liberarGaleria, 500);
 </script></body>
 </html>
