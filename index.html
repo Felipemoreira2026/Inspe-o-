@@ -345,5 +345,41 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js');
 }
 </script>
+ <script>
+// Correção dos gráficos e botão de backup
+window.desenharBarras = function(titulo, dados){
+  const maior = Math.max(...Object.values(dados), 1);
+  let html = '<h3>' + titulo + '</h3>';
+  Object.entries(dados).sort((a,b) => b[1] - a[1]).forEach(([nome, valor]) => {
+    const largura = Math.round(valor / maior * 100);
+    html += '<div style="margin:10px 0">' +
+      '<div>' + nome + ': <b>' + valor + '</b></div>' +
+      '<div style="background:#e7edf3;border-radius:6px;overflow:hidden">' +
+      '<div style="width:' + largura + '%;min-width:34px;box-sizing:border-box;background:#0d2a4a;color:#fff;padding:4px 8px;border-radius:6px">' + valor + '</div>' +
+      '</div></div>';
+  });
+  return html;
+};
+
+const antigoGerarGraficos = window.gerarGraficos;
+window.gerarGraficos = function(){
+  if(antigoGerarGraficos) antigoGerarGraficos();
+  const area = document.getElementById('graficos');
+  if(area) area.scrollIntoView({behavior:'smooth'});
+};
+
+const botaoExportar = document.createElement('button');
+botaoExportar.textContent = 'Exportar backup';
+botaoExportar.className = 'sec';
+botaoExportar.onclick = function(){
+  const dados = localStorage.getItem('inspecoes') || '[]';
+  const blob = new Blob([dados], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup-inspecoes.json';
+  a.click();
+};
+document.getElementById('telaInicio').appendChild(botaoExportar);
+</script>
 </body>
 </html>
