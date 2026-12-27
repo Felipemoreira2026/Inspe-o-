@@ -381,5 +381,40 @@ botaoExportar.onclick = function(){
 };
 document.getElementById('telaInicio').appendChild(botaoExportar);
 </script>
-</body>
+<script>
+// Gráficos refeitos
+window.gerarGraficos = function(){
+  let area = document.getElementById('graficos');
+  if(!area){
+    area = document.createElement('div');
+    area.id = 'graficos';
+    document.getElementById('telaInicio').appendChild(area);
+  }
+  const inspecoes = JSON.parse(localStorage.getItem('inspecoes') || '[]');
+  const rncs = [];
+  inspecoes.forEach(i => (i.rncs || []).forEach(r => rncs.push({
+    situacao: r.situacao || 'Aberta',
+    nr: r.nr || 'Não informado',
+    empresa: i.empresa || 'Não informado',
+    obra: i.obra || 'Não informado'
+  })));
+  if(!rncs.length){
+    area.innerHTML = '<p>Ainda não há RNC salva pra gerar gráfico.</p>';
+    area.scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  function contar(campo){
+    const total = {};
+    rncs.forEach(r => total[r[campo]] = (total[r[campo]] || 0) + 1);
+    return total;
+  }
+  area.innerHTML =
+    '<p><b>' + inspecoes.length + '</b> inspeção(ões) e <b>' + rncs.length + '</b> RNC(s) no total.</p>' +
+    desenharBarras('RNCs por situação', contar('situacao')) +
+    desenharBarras('RNCs por NR', contar('nr')) +
+    desenharBarras('RNCs por empresa', contar('empresa')) +
+    desenharBarras('RNCs por obra/local', contar('obra'));
+  area.scrollIntoView({behavior:'smooth'});
+};
+</script></body>
 </html>
