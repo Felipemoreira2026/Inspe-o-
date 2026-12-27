@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d2a4a">
+<title>Inspeção SESI</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#222}
+  header{background:#0d2a4a;color:#fff;padding:16px;font-size:20px;font-weight:bold}
+  main{max-width:640px;margin:auto;padding:14px}
+  .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px}
+  label{display:block;font-weight:bold;margin-top:10px}
+  input,textarea,select{width:100%;padding:10px;margin-top:4px;font-size:16px;border:1px solid #bbb;border-radius:8px}
+  button{width:100%;padding:13px;margin-top:12px;border:0;border-radius:9px;background:#0d2a4a;color:#fff;font-size:16px;font-weight:bold}
+  button.sec{background:#e7edf3;color:#0d2a4a}
+  button.verde{background:#137333}
+  img.foto{width:100%;border-radius:9px;margin-top:10px}
+  .item{border-bottom:1px solid #ddd;padding:10px 0}
+  .rnc{border:1px solid #d5dde6;border-radius:10px;padding:12px;margin-top:12px}
+  @media print{
+    header,.nao-imprimir{display:none}
+    body{background:#fff}
+    main{max-width:none}
+    .pagina{page-break-after:always}
+  }
+</style>
+</head>
+<body>
+<header>Inspeção SESI</header>
+<main>
+
+  <section id="telaInicio" class="card nao-imprimir">
+    <button onclick="novaInspecao()">+ Nova inspeção</button>
+    <button class="sec" onclick="gerarGraficos()">📊 Ver gráficos</button>
+    <div id="graficos"></div>
+    <h3>Inspeções salvas</h3>
+    <div id="lista"></div>
+  </section>
+
+  <section id="telaForm" class="card" style="display:none">
+    <h3>Dados da inspeção</h3>
+    <label>Obra / local</label>
+    <input id="obra" placeholder="Ex.: EK2G">
+    <label>Área</label>
+    <input id="area">
+    <label>Empresa</label>
+    <input id="empresa">
+    <label>Data</label>
+    <input id="data" type="date">
+    <label>Horário</label>
+    <input id="hora" placeholder="Ex.: 07h00 às 10h00">
+    <label>Inspetor</label>
+    <input id="inspetor" value="Felipe Moreira de Almeida">
+    <label>Cargo</label>
+    <input id="cargo" value="Técnico de Segurança do Trabalho - SESI">
+
+    <h3>Não conformidades</h3>
+    <div id="rncs"></div>
+    <button class="sec nao-imprimir" onclick="adicionarRNC()">+ Adicionar RNC</button>
+    <button class="verde nao-imprimir" onclick="salvar()">Salvar inspeção</button>
+    <button class="sec nao-imprimir" onclick="gerarRelatorio()">Gerar relatório / PDF</button>
+    <button class="sec nao-imprimir" onclick="voltar()">Voltar</button>
+  </section>
+
+  <section id="relatorio"></section>
+
+</main>
+
+<script>
+let atual = null;
+let fotos = {};
+
+function hoje(){ return new Date().toISOString().slice(0,10); }
+
+function novaInspecao(){
+  atual = { id: Date.now(), rncs: [] };
+  fotos = {};
+  ['obra','area','empresa','hora'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('data').value = hoje();
+  document.getElementById('rncs').innerHTML = '';
+  document.getElementById('relatorio').innerHTML = '';
+  adicionarRNC();
+  mostrarForm();
+}
+
+function mostrarForm(){
+  document.getElementById('telaInicio').style.display = 'none';
+  document.getElementById('telaForm').style.display = 'block';
+}
+
+function voltar(){
+  document.getElementById('telaForm').style.display = 'none';
+  document.getElementById('telaInicio').style.display = 'block';
+  listar();
+}
+
+function adicionarRNC(dados){
+  dados = dados || {};
+  const n = document.querySelectorAll('.rnc').length + 1;
+  const num = String(n).padStart(2,'0');
+  const div = document.createElement('div');
+  div.className = 'rnc';
+  div.innerHTML = `
+    <h4>RNC ${num}</h4>
+    <label>Título do desvio</label>
+    <input class="titulo" value="${dados.titulo || ''}" placeholder="Ex.: Carrinho improvisado">
+    <label>Foto do desvio</label>
+    <input class="fotoInput" type="file" accept="image/*" capture="environment">
+    <img class="foto" style="display:none">
+    <label>Descrição do desvio</label>
+    <textarea class="descricao" rows="3">${dados.descricao || ''}</textarea>
+    <label>Risco</label>
+    <input class="risco" value="${dados.risco || ''}">
+    <label>Enquadramento</label>
+    <input class="nr" value="${dados.nr || ''}" placeholder="Ex.: NR-18">
+    <label>Ação corretiva</label>
+    <textarea class="acao" rows="2">${dados.acao || ''}</textarea>
+    <label>Responsável</label>
+    <input class="responsavel" value="${dados.responsavel || 'Empresa executante'}">
+    <label>Prazo</label>
+    <input class="prazo" value="${dados.prazo || ''}" placeholder="Ex.: Amanhã, antes do início das atividades">
+    <label>Situação</label>
+    <select class="situacao">
+      <option ${dados.situacao === 'Aberta' ? 'selected' : ''}>Aberta</option>
+      <option ${dados.situacao === 'Encerrada' ? 'selected' : ''}>Encerrada</option>
+    </select>
+    <div class="blocoCorrecao" style="display:${dados.situacao === 'Encerrada' ? 'block' : 'none'}">
+      <label>Foto da correção</label>
+      <input class="fotoCorrecaoInput" type="file" accept="image/*" capture="environment">
+      <img class="foto fotoCorrecaoImg" style="display:${dados.fotoCorrecao ? 'block' : 'none'}" src="${dados.fotoCorrecao || ''}">
+      <label>Data do encerramento</label>
+      <input class="dataEncerramento" type="date" value="${dados.dataEncerramento || ''}">
+    </div>
+    <button class="sec nao-imprimir" onclick="this.parentElement.remove();renumerar()">Excluir esta RNC</button>
+  `;
+  document.getElementById('rncs').appendChild(div);
+
+  const input = div.querySelector('.fotoInput');
+  const img = div.querySelector('img.foto');
+  if(dados.foto){
+    img.src = dados.foto;
+    img.style.display = 'block';
+    fotos[num] = dados.foto;
+  }
+  input.addEventListener('change', () => {
+    const arquivo = input.files[0];
+    if(!arquivo) return;
+    const leitor = new FileReader();
+    leitor.onload = e => {
+      img.src = e.target.result;
+      img.style.display = 'block';
+      fotos[num] = e.target.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  });
+
+  const situacao = div.querySelector('.situacao');
+  const bloco = div.querySelector('.blocoCorrecao');
+  situacao.addEventListener('change', () => {
+    bloco.style.display = situacao.value === 'Encerrada' ? 'block' : 'none';
+  });
+
+  const inputCorrecao = div.querySelector('.fotoCorrecaoInput');
+  const imgCorrecao = div.querySelector('.fotoCorrecaoImg');
+  inputCorrecao.addEventListener('change', () => {
+    const arquivo = inputCorrecao.files[0];
+    if(!arquivo) return;
+    const leitor = new FileReader();
+    leitor.onload = e => {
+      imgCorrecao.src = e.target.result;
+      imgCorrecao.style.display = 'block';
+    };
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+function renumerar(){
+  document.querySelectorAll('.rnc h4').forEach((h,i) => {
+    h.textContent = 'RNC ' + String(i+1).padStart(2,'0');
+  });
+}
+
+function coletar(){
+  const rncs = [];
+  document.querySelectorAll('.rnc').forEach((div,i) => {
+    const num = String(i+1).padStart(2,'0');
+    const imgCorrecao = div.querySelector('.fotoCorrecaoImg');
+    rncs.push({
+      numero: num,
+      titulo: div.querySelector('.titulo').value,
+      foto: fotos[num] || '',
+      descricao: div.querySelector('.descricao').value,
+      risco: div.querySelector('.risco').value,
+      nr: div.querySelector('.nr').value,
+      acao: div.querySelector('.acao').value,
+      responsavel: div.querySelector('.responsavel').value,
+      prazo: div.querySelector('.prazo').value,
+      situacao: div.querySelector('.situacao').value,
+      fotoCorrecao: imgCorrecao.src.startsWith('data:') ? imgCorrecao.src : '',
+      dataEncerramento: div.querySelector('.dataEncerramento').value
+    });
+  });
+  return {
+    id: atual ? atual.id : Date.now(),
+    obra: document.getElementById('obra').value,
+    area: document.getElementById('area').value,
+    empresa: document.getElementById('empresa').value,
+    data: document.getElementById('data').value,
+    hora: document.getElementById('hora').value,
+    inspetor: document.getElementById('inspetor').value,
+    cargo: document.getElementById('cargo').value,
+    rncs: rncs
+  };
+}
+
+function salvar(){
+  const dados = coletar();
+  let todas = JSON.parse(localStorage.getItem('inspecoes') || '[]');
+  todas = todas.filter(i => i.id !== dados.id);
+  todas.unshift(dados);
+  try{
+    localStorage.setItem('inspecoes', JSON.stringify(todas));
+    atual = dados;
+    alert('Inspeção salva no celular.');
+  }catch(e){
+    alert('Não coube salvar: fotos muito grandes. Gere o relatório em PDF.');
+  }
+}
+
+function listar(){
+  const todas = JSON.parse(localStorage.getItem('inspecoes') || '[]');
+  const lista = document.getElementById('lista');
+  if(!todas.length){
+    lista.innerHTML = '<p>Nenhuma inspeção salva ainda.</p>';
+    return;
+  }
+  lista.innerHTML = todas.map(i => `
+    <div class="item">
+      <b>${i.obra || 'Sem local'}</b> - ${i.data || ''}<br>
+      ${i.rncs.length} RNC(s):
+      ${i.rncs.filter(r => r.situacao !== 'Encerrada').length} aberta(s),
+      ${i.rncs.filter(r => r.situacao === 'Encerrada').length} encerrada(s)
+      <button class="sec" onclick="abrir(${i.id})">Abrir</button>
+    </div>
+  `).join('');
+}
+
+function abrir(id){
+  const todas = JSON.parse(localStorage.getItem('inspecoes') || '[]');
+  const i = todas.find(x => x.id === id);
+  if(!i) return;
+  atual = i;
+  fotos = {};
+  document.getElementById('obra').value = i.obra || '';
+  document.getElementById('area').value = i.area || '';
+  document.getElementById('empresa').value = i.empresa || '';
+  document.getElementById('data').value = i.data || hoje();
+  document.getElementById('hora').value = i.hora || '';
+  document.getElementById('inspetor').value = i.inspetor || '';
+  document.getElementById('cargo').value = i.cargo || '';
+  document.getElementById('rncs').innerHTML = '';
+  i.rncs.forEach(r => adicionarRNC(r));
+  mostrarForm();
+}
+
+function gerarRelatorio(){
+  salvar();
+  const i = coletar();
+  let html = `
+    <div class="card pagina">
+      <h2>Relatório de Inspeção - ${i.obra}</h2>
+      <p><b>Área:</b> ${i.area}<br>
+      <b>Empresa:</b> ${i.empresa}<br>
+      <b>Data:</b> ${i.data} ${i.hora}</p>
+      <p>Foram registradas ${i.rncs.length} não conformidade(s), descritas a seguir.</p>
+      <p>${i.inspetor}<br>${i.cargo}</p>
+    </div>
+  `;
+  i.rncs.forEach(r => {
+    html += `
+      <div class="card pagina">
+        <h3>RNC ${r.numero} | ${r.titulo}</h3>
+        ${r.foto ? `<img class="foto" src="${r.foto}">` : ''}
+        <p><b>Desvio:</b> ${r.descricao}</p>
+        <p><b>Risco:</b> ${r.risco}</p>
+        <p><b>Enquadramento:</b> ${r.nr}</p>
+        <p><b>Ação corretiva:</b> ${r.acao}</p>
+        <p><b>Prazo:</b> ${r.prazo}. <b>Responsável:</b> ${r.responsavel}.</p>
+        <p><b>Situação:</b> ${r.situacao || 'Aberta'}</p>
+        ${r.fotoCorrecao ? `<p><b>Correção realizada em ${r.dataEncerramento || ''}:</b></p><img class="foto" src="${r.fotoCorrecao}">` : ''}
+      </div>
+    `;
+  });
+  document.getElementById('relatorio').innerHTML = html;
+  setTimeout(() => window.print(), 400);
+}
+
+function contar(lista, campo){
+  const total = {};
+  lista.forEach(item => {
+    const chave = item[campo] || 'Não informado';
+    total[chave] = (total[chave] || 0) + 1;
+  });
+  return total;
+}
+
+function desenharBarras(titulo, dados){
+  const maior = Math.max(...Object.values(dados), 1);
+  let html = `<h3>${titulo}</h3>`;
+  Object.entries(dados).sort((a,b) => b[1] - a[1]).forEach(([nome, valor]) => {
+    const largura = valor / maior * 100;
+    html += `
+      <div style="margin:8px 0">
+        <div>${nome}: <b>${valor}</b></div>
+        <div style="background:#e7edf3;border-radius:6px">
+          <div style="width:${largura}%;background:#0d2a4a;color:#fff;padding:4px 8px;border-radius:6px">${valor}</div>
+        </div>
+      </div>`;
+  });
+  return html;
+}
+
+function gerarGraficos(){
+  const inspecoes = JSON.parse(localStorage.getItem('inspecoes') || '[]');
+  const rncs = inspecoes.flatMap(i => i.rncs.map(r => ({...r, obra:i.obra, empresa:i.empresa})));
+  if(!rncs.length){
+    document.getElementById('graficos').innerHTML = '<p>Ainda não há RNC salva pra gerar gráfico.</p>';
+    return;
+  }
+  document.getElementById('graficos').innerHTML =
+    `<p><b>${inspecoes.length}</b> inspeção(ões) e <b>${rncs.length}</b> RNC(s) no total.</p>` +
+    desenharBarras('RNCs por situação', contar(rncs, 'situacao')) +
+    desenharBarras('RNCs por NR', contar(rncs, 'nr')) +
+    desenharBarras('RNCs por empresa', contar(rncs, 'empresa')) +
+    desenharBarras('RNCs por obra/local', contar(rncs, 'obra'));
+}
+
+listar();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
+</body>
+</html>
