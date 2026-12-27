@@ -682,5 +682,19 @@ window.desenharBarras = function(titulo, dados){
     '<img src="IMG-20261227-WA0070.webp" alt="Projeto EK2G - Inspeção Diária" ' +
       'style="flex:1;min-width:0;width:calc(100% - 92px) !important;height:auto !important;max-width:calc(100% - 92px) !important;display:block">';
 })();
+</script><script>
+// Cabeçalho só com a imagem, sem duplicar o SESI
+(function(){
+  let cabecalho = document.getElementById('cabecalhoSesi');
+  if(!cabecalho){
+    cabecalho = document.createElement('div');
+    cabecalho.id = 'cabecalhoSesi';
+    document.body.insertBefore(cabecalho, document.body.firstChild);
+  }
+  cabecalho.style.cssText = 'background:#fff;border-bottom:3px solid #f58220;padding:8px 10px';
+  cabecalho.innerHTML =
+    '<img src="IMG-20261227-WA0070.webp" alt="SESI - Projeto EK2G - Inspeção Diária" ' +
+    'style="width:100% !important;height:auto !important;max-width:100% !important;display:block">';
+})();
 </script></body>
 </html>
