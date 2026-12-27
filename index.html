@@ -582,5 +582,59 @@ function liberarGaleria(){
 }
 liberarGaleria();
 setInterval(liberarGaleria, 500);
+</script><script>
+// Gráfico de pizza junto com as barras
+window.desenharBarras = function(titulo, dados){
+  const cores = ['#2563eb','#f59e0b','#16a34a','#dc2626','#7c3aed','#0891b2','#db2777','#65a30d'];
+  const entradas = Object.entries(dados).sort((a,b) => b[1] - a[1]);
+  const maior = Math.max(...entradas.map(e => e[1]), 1);
+  const total = entradas.reduce((s,e) => s + e[1], 0) || 1;
+
+  let html = '<h3 style="margin:24px 0 8px;font-size:16px;color:#0d2a4a">' + titulo + '</h3>';
+
+  // Pizza
+  let angulo = -90;
+  let fatias = '';
+  if(entradas.length === 1){
+    fatias = '<circle cx="80" cy="80" r="75" fill="' + cores[0] + '"></circle>';
+  } else {
+    entradas.forEach(([nome, valor], i) => {
+      const varredura = valor / total * 360;
+      const a1 = angulo * Math.PI / 180;
+      const a2 = (angulo + varredura) * Math.PI / 180;
+      const x1 = 80 + 75 * Math.cos(a1), y1 = 80 + 75 * Math.sin(a1);
+      const x2 = 80 + 75 * Math.cos(a2), y2 = 80 + 75 * Math.sin(a2);
+      const arcoGrande = varredura > 180 ? 1 : 0;
+      fatias += '<path d="M80,80 L' + x1.toFixed(1) + ',' + y1.toFixed(1) +
+        ' A75,75 0 ' + arcoGrande + ' 1 ' + x2.toFixed(1) + ',' + y2.toFixed(1) +
+        ' Z" fill="' + cores[i % cores.length] + '" stroke="#fff" stroke-width="2"></path>';
+      angulo += varredura;
+    });
+  }
+  html += '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' +
+    '<svg viewBox="0 0 160 160" style="width:150px !important;height:150px !important;max-width:150px !important;flex:none">' + fatias + '</svg>' +
+    '<div style="flex:1;min-width:150px">';
+  entradas.forEach(([nome, valor], i) => {
+    const pct = Math.round(valor / total * 100);
+    html += '<div style="font-size:14px;margin:5px 0;color:#111827">' +
+      '<span style="color:' + cores[i % cores.length] + ';font-size:18px">■</span> ' +
+      nome + ': <b>' + valor + '</b> (' + pct + '%)</div>';
+  });
+  html += '</div></div>';
+
+  // Barras
+  html += '<div style="display:flex;align-items:flex-end;gap:18px;border-bottom:2px solid #9ca3af;padding:14px 10px 0;min-height:205px">';
+  entradas.forEach(([nome, valor], i) => {
+    const altura = Math.max(Math.round(valor / maior * 155), 14);
+    html += '<div style="flex:1;text-align:center;min-width:0">' +
+      '<div style="font-weight:bold;font-size:15px;color:#111827;margin-bottom:5px">' + valor + '</div>' +
+      '<svg viewBox="0 0 34 100" preserveAspectRatio="none" style="display:block;margin:0 auto;width:34px !important;height:' + altura + 'px !important;max-width:34px !important">' +
+      '<rect x="0" y="0" width="34" height="100" rx="4" fill="' + cores[i % cores.length] + '"></rect></svg>' +
+      '<div style="font-size:12px;color:#374151;margin-top:7px;line-height:1.25;word-break:break-word">' + nome + '</div>' +
+      '</div>';
+  });
+  html += '</div>';
+  return html;
+};
 </script></body>
 </html>
