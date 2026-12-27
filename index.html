@@ -780,5 +780,55 @@ window.desenharBarras = function(titulo, dados){
     canvas.addEventListener('pointercancel', terminar);
   });
 })();
+</script><script>
+// Nome embaixo das assinaturas
+(function(){
+  function adicionarNome(chave, rotulo, idCampo){
+    if(document.getElementById(idCampo)) return;
+    const canvas = document.getElementById('canvas_' + chave);
+    if(!canvas) return;
+    const bloco = document.createElement('div');
+    bloco.style.cssText = 'margin-top:8px';
+    bloco.innerHTML =
+      '<label style="display:block;font-size:13px;color:#374151;margin-bottom:4px">' + rotulo + '</label>' +
+      '<input id="' + idCampo + '" type="text" placeholder="Nome completo" ' +
+      'style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d1d5db;border-radius:8px;font-size:16px">';
+    canvas.parentNode.insertBefore(bloco, canvas.nextSibling);
+  }
+
+  adicionarNome('inspetor', 'Nome do inspetor', 'nomeAssinaturaInspetor');
+  adicionarNome('responsavel', 'Nome do responsável', 'nomeAssinaturaResponsavel');
+
+  const nomeInspetor = document.getElementById('nomeAssinaturaInspetor');
+  const nomeResponsavel = document.getElementById('nomeAssinaturaResponsavel');
+  if(!nomeInspetor || !nomeResponsavel) return;
+
+  nomeResponsavel.value = localStorage.getItem('nomeAssinaturaResponsavel') || '';
+  nomeResponsavel.addEventListener('input', function(){
+    localStorage.setItem('nomeAssinaturaResponsavel', nomeResponsavel.value);
+  });
+
+  function campoInspetorDoFormulario(){
+    const campos = Array.from(document.querySelectorAll('input, textarea'));
+    return campos.find(function(c){
+      if(c.id === 'nomeAssinaturaInspetor' || c.id === 'nomeAssinaturaResponsavel') return false;
+      const texto = ((c.id || '') + ' ' + (c.name || '') + ' ' + (c.placeholder || '')).toLowerCase();
+      return texto.includes('inspetor');
+    });
+  }
+
+  // Nome do inspetor vem do formulário e volta pra ele se editar aqui
+  setInterval(function(){
+    const campo = campoInspetorDoFormulario();
+    if(campo && document.activeElement !== nomeInspetor && nomeInspetor.value !== campo.value){
+      nomeInspetor.value = campo.value;
+    }
+  }, 500);
+
+  nomeInspetor.addEventListener('input', function(){
+    const campo = campoInspetorDoFormulario();
+    if(campo) campo.value = nomeInspetor.value;
+  });
+})();
 </script></body>
 </html>
