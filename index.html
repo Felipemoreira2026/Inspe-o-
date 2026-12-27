@@ -918,5 +918,43 @@ window.desenharBarras = function(titulo, dados){
   montarAbas();
   setInterval(montarAbas, 700);
 })();
+</script><script>
+// Foto do desvio ao lado da foto da correção
+(function(){
+  function montarCorrecao(){
+    document.querySelectorAll('input[type="file"]').forEach(function(campo){
+      if(campo.dataset.comCorrecao) return;
+      if(campo.classList.contains('fotoCorrecao')) return;
+      if(campo.accept && campo.accept.includes('json')) return;
+      const bloco = campo.closest('div, section, fieldset');
+      if(!bloco || !(bloco.innerText || '').includes('Foto do desvio')) return;
+      campo.dataset.comCorrecao = 'sim';
+
+      const caixa = document.createElement('div');
+      caixa.style.cssText = 'display:flex;gap:10px;align-items:flex-start;font-family:Arial,sans-serif';
+
+      const esquerda = document.createElement('div');
+      esquerda.style.cssText = 'flex:1;min-width:0';
+      esquerda.innerHTML = '<div style="font-weight:bold;font-size:13px;color:#0d2a4a;margin-bottom:5px">Foto do desvio</div>';
+
+      const direita = document.createElement('div');
+      direita.style.cssText = 'flex:1;min-width:0';
+      direita.innerHTML =
+        '<div style="font-weight:bold;font-size:13px;color:#166534;margin-bottom:5px">Foto da correção</div>' +
+        '<div style="border:2px dashed #86efac;background:#f0fdf4;border-radius:10px;padding:10px;min-height:92px;box-sizing:border-box">' +
+          '<div style="font-size:12px;color:#166534;margin-bottom:8px">Anexar depois da correção</div>' +
+          '<input type="file" class="fotoCorrecao" accept="image/*" style="width:100%;font-size:13px">' +
+        '</div>';
+
+      campo.parentNode.insertBefore(caixa, campo);
+      esquerda.appendChild(campo);
+      campo.style.width = '100%';
+      caixa.appendChild(esquerda);
+      caixa.appendChild(direita);
+    });
+  }
+  montarCorrecao();
+  setInterval(montarCorrecao, 700);
+})();
 </script></body>
 </html>
