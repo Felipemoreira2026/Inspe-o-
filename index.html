@@ -1326,5 +1326,95 @@ setInterval(function(){
     });
   });
 }, 600);
+</script><script>
+// Travar remendos antigos e reconstruir fotos limpo
+(function(){
+  function travar(){
+    document.querySelectorAll('input[type="file"]').forEach(function(campo){
+      campo.dataset.comCorrecao = 'sim';
+      campo.dataset.paresFotos = 'sim';
+    });
+    document.querySelectorAll('div').forEach(function(el){
+      if(el.closest('.fotosNovo') || el.closest('#cabecalhoSesi') ||
+         el.closest('#areaAssinaturas') || el.closest('#telaGraficos')) return;
+      if(el.style.border && el.style.border.includes('dashed')){
+        el.style.border = ''; el.style.minHeight = ''; el.style.height = '';
+        el.style.overflow = ''; el.style.position = ''; el.style.background = ''; el.style.padding = '';
+      }
+      if(el.style.display === 'grid' && el.style.gridTemplateColumns === '1fr 1fr'){
+        el.style.display = ''; el.style.gridTemplateColumns = ''; el.style.gap = '';
+      }
+    });
+  }
+  travar();
+  setInterval(travar, 300);
+
+  function caixa(rotulo, cor, borda, marca, classe, multiplo){
+    const div = document.createElement('div');
+    div.style.cssText = 'min-width:0;border:2px dashed ' + borda + ';background:#fff;border-radius:10px;padding:9px;height:205px;box-sizing:border-box;position:relative;overflow:hidden';
+    div.innerHTML =
+      (marca ? '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><span style="transform:rotate(-18deg);font-size:19px;font-weight:900;letter-spacing:2px;color:rgba(22,101,52,0.15);text-align:center;line-height:1.3">FOTO DA<br>CORREÇÃO</span></div>' : '') +
+      '<div style="position:relative;font-weight:bold;font-size:12px;white-space:nowrap;color:' + cor + ';margin-bottom:7px">' + rotulo + '</div>' +
+      '<input type="file" accept="image/*" class="' + classe + '"' + (multiplo ? ' multiple' : '') +
+      ' style="position:relative;z-index:2;width:100%;font-size:12px;color:transparent;display:block">' +
+      '<img alt="' + rotulo + '" style="position:relative;z-index:2;width:100% !important;height:112px !important;max-width:100% !important;object-fit:cover;display:none;border-radius:8px;margin-top:8px">';
+    const campo = div.querySelector('input');
+    campo.dataset.comCorrecao = 'sim';
+    campo.dataset.paresFotos = 'sim';
+    return div;
+  }
+
+  window.adicionarParLimpo = function(botao){
+    const container = botao.parentNode;
+    const par = document.createElement('div');
+    par.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;font-family:Arial,sans-serif';
+    par.appendChild(caixa('Foto do desvio', '#0d2a4a', '#93c5fd', false, 'fotoDesvioExtra', true));
+    par.appendChild(caixa('Foto da correção', '#166534', '#86efac', true, 'fotoCorrecao', false));
+    container.insertBefore(par, botao);
+    return par;
+  };
+
+  function reconstruir(){
+    document.querySelectorAll('.fotosNovo').forEach(function(container){
+      if(container.dataset.limpo) return;
+      container.dataset.limpo = 'sim';
+      container.innerHTML = '';
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.textContent = '+ Adicionar outra foto';
+      botao.setAttribute('onclick', 'adicionarParLimpo(this)');
+      botao.style.cssText = 'width:100%;padding:12px;margin-top:12px;border:0;border-radius:9px;background:#f58220;color:#fff;font-weight:bold;font-size:15px';
+      container.appendChild(botao);
+      adicionarParLimpo(botao);
+    });
+  }
+  reconstruir();
+  setInterval(reconstruir, 600);
+
+  // Prévia da imagem e várias fotos de uma vez
+  document.addEventListener('change', function(e){
+    const campo = e.target;
+    if(!campo || campo.type !== 'file' || !campo.closest('.fotosNovo')) return;
+    if(!campo.files || !campo.files[0]) return;
+    const previa = campo.parentNode.querySelector('img');
+    if(previa){
+      previa.src = URL.createObjectURL(campo.files[0]);
+      previa.style.display = 'block';
+    }
+    if(campo.classList.contains('fotoCorrecao') || campo.files.length < 2) return;
+    const container = campo.closest('.fotosNovo');
+    const botao = container.querySelector('button');
+    Array.from(campo.files).slice(1).forEach(function(arquivo){
+      const par = adicionarParLimpo(botao);
+      const novoCampo = par.querySelector('input[type="file"]');
+      try{
+        const transferencia = new DataTransfer();
+        transferencia.items.add(arquivo);
+        novoCampo.files = transferencia.files;
+        novoCampo.dispatchEvent(new Event('change', {bubbles:true}));
+      }catch(erro){}
+    });
+  });
+})();
 </script></body>
 </html>
