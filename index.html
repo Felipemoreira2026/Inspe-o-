@@ -1795,5 +1795,45 @@ setInterval(function(){
     document.body.appendChild(escondido);
   }
 }, 250);
+</script><script>
+// Excluir inspeção salva, uma por uma
+setInterval(function(){
+  document.querySelectorAll('button').forEach(function(botao){
+    if(botao.textContent.trim() !== 'Abrir') return;
+    if(botao.nextElementSibling && botao.nextElementSibling.classList.contains('btn-excluir-insp')) return;
+    const excluir = document.createElement('button');
+    excluir.textContent = '🗑️ Excluir esta inspeção';
+    excluir.className = 'btn-excluir-insp';
+    excluir.style.cssText = 'display:block;width:100%;margin:8px 0 4px;background:#fdecea;color:#c0392b;border:1px solid #c0392b;border-radius:10px;padding:12px;font-size:15px;font-weight:bold';
+    excluir.onclick = function(){
+      if(!confirm('Excluir esta inspeção salva? Não tem como recuperar.')) return;
+      const abrirs = Array.from(document.querySelectorAll('button')).filter(function(b){ return b.textContent.trim() === 'Abrir'; });
+      const posicao = abrirs.indexOf(botao);
+      const clique = botao.getAttribute('onclick') || '';
+      const token = (clique.match(/['"]([^'"]+)['"]/) || clique.match(/\((\d+)\)/) || [])[1];
+      let apagou = false;
+      Object.keys(localStorage).forEach(function(chave){
+        try{
+          const dados = JSON.parse(localStorage.getItem(chave));
+          if(Array.isArray(dados) && dados.length >= abrirs.length){
+            let i = dados.findIndex(function(item){ return item && String(item.id) === String(token); });
+            if(i < 0 && token !== undefined && !isNaN(token) && dados[token]) i = Number(token);
+            if(i < 0) i = posicao;
+            dados.splice(i, 1);
+            localStorage.setItem(chave, JSON.stringify(dados));
+            apagou = true;
+          } else if(dados && typeof dados === 'object' && token && dados[token]){
+            delete dados[token];
+            localStorage.setItem(chave, JSON.stringify(dados));
+            apagou = true;
+          }
+        }catch(e){}
+      });
+      if(apagou){ alert('Inspeção excluída.'); location.reload(); }
+      else alert('Não achei onde ela está salva. Me avisa que eu ajusto.');
+    };
+    botao.after(excluir);
+  });
+}, 600);
 </script></body>
 </html>
