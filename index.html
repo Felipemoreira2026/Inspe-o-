@@ -1540,5 +1540,32 @@ setInterval(function(){
     fotos.style.display = 'block';
   });
 }, 600);
+</script><style>
+@media print{
+  .blocoRNCPrint{ display:block !important; page-break-inside:avoid; }
+  .naoImprimir{ display:none !important; }
+  .fotosNovo input[type="file"]{ display:none !important; }
+}
+</style>
+<script>
+// Mostrar todas as RNCs no PDF
+setInterval(function(){
+  const candidatos = Array.from(document.querySelectorAll('div, section, fieldset')).filter(function(el){
+    const t = el.innerText || '';
+    return /RNC\s*0?\d+/.test(t) && t.includes('Título do desvio') && t.includes('Descrição do desvio');
+  });
+  candidatos.filter(function(el){
+    return !candidatos.some(function(o){ return o !== el && el.contains(o); });
+  }).forEach(function(bloco){
+    bloco.classList.add('blocoRNCPrint');
+  });
+  document.querySelectorAll('button').forEach(function(botao){
+    const t = botao.textContent.trim();
+    if(/^RNC\s*0?\d+$/.test(t) || t.includes('Nova RNC') ||
+       t.includes('Excluir') || t.includes('Adicionar outra foto')){
+      botao.classList.add('naoImprimir');
+    }
+  });
+}, 700);
 </script></body>
 </html>
