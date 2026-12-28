@@ -1255,5 +1255,50 @@ setInterval(function(){
     });
   });
 }, 600);
+</script><script>
+// Limpar correção aninhada e mostrar imagem na correção
+(function(){
+  function limpar(){
+    document.querySelectorAll('.fotosNovo').forEach(function(container){
+      Array.from(container.children).forEach(function(par){
+        if(!par.children || par.children.length < 2) return;
+        const esquerda = par.children[0];
+        // Remove caixinhas antigas de correção dentro do desvio
+        Array.from(esquerda.querySelectorAll('div')).forEach(function(div){
+          const t = div.innerText || '';
+          if(t.includes('Foto da correção') || t.includes('Anexar depois')){
+            div.remove();
+          }
+        });
+        // Remove rótulo duplicado dentro do desvio
+        Array.from(esquerda.querySelectorAll('div')).forEach(function(div){
+          if(div.parentNode !== esquerda && (div.innerText || '').trim() === 'Foto do desvio'){
+            div.remove();
+          }
+        });
+      });
+      // Esconde o nome do arquivo, fica só o botão e a imagem
+      container.querySelectorAll('input[type="file"]').forEach(function(campo){
+        campo.style.color = 'transparent';
+      });
+    });
+  }
+  limpar();
+  setInterval(limpar, 600);
+
+  document.addEventListener('change', function(e){
+    const campo = e.target;
+    if(!campo || campo.type !== 'file' || !campo.closest('.fotosNovo')) return;
+    if(!campo.files || !campo.files[0]) return;
+    const caixa = campo.parentNode;
+    let previa = caixa.querySelector('img');
+    if(!previa){
+      previa = document.createElement('img');
+      caixa.appendChild(previa);
+    }
+    previa.src = URL.createObjectURL(campo.files[0]);
+    previa.style.cssText = 'position:relative;z-index:2;width:100% !important;height:112px !important;max-width:100% !important;object-fit:cover;display:block;border-radius:8px;margin-top:8px';
+  });
+})();
 </script></body>
 </html>
