@@ -1742,5 +1742,23 @@ setInterval(function(){
     responsavel.parentNode.insertBefore(area, responsavel.nextSibling);
   }
 }, 700);
+</script><script>
+// Manter somente cargo linkado do inspetor
+setInterval(function(){
+  const cargosVazios = Array.from(document.querySelectorAll('input')).filter(function(campo){
+    return campo.placeholder.includes('Gerente');
+  });
+  // Mantém só o último, que é o do responsável
+  cargosVazios.slice(0, -1).forEach(function(campo){
+    let area = campo.parentNode;
+    if(area && area.textContent.trim().startsWith('Cargo')) area.remove();
+    else campo.remove();
+  });
+  document.querySelectorAll('input').forEach(function(campo){
+    if(campo.value === 'Técnico de Segurança do Trabalho'){
+      campo.id = 'cargoResponsavel';
+    }
+  });
+}, 500);
 </script></body>
 </html>
