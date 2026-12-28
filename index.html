@@ -1760,5 +1760,26 @@ setInterval(function(){
     }
   });
 }, 500);
+</script><script>
+// Um único cargo linkado, sem repetições
+setInterval(function(){
+  const linkados = Array.from(document.querySelectorAll('input')).filter(function(campo){
+    return campo.value === 'Técnico de Segurança do Trabalho';
+  });
+  if(linkados[0]) linkados[0].id = 'cargoResponsavel';
+  linkados.slice(1).forEach(function(campo){
+    const area = campo.parentNode;
+    if(area && area.textContent.trim().startsWith('Cargo')) area.remove();
+    else campo.remove();
+  });
+  const vazios = Array.from(document.querySelectorAll('input')).filter(function(campo){
+    return campo.placeholder.includes('Gerente');
+  });
+  vazios.slice(0, -1).forEach(function(campo){
+    const area = campo.parentNode;
+    if(area && area.textContent.trim().startsWith('Cargo')) area.remove();
+    else campo.remove();
+  });
+}, 400);
 </script></body>
 </html>
