@@ -2035,5 +2035,67 @@ setInterval(function(){
     }, 5000);
   }, true);
 })();
+</script><script>
+// Enquadrar NR automaticamente pelo risco e descrição
+(function(){
+  const REGRAS_NR = [
+    [/altura|escada|andaime|telhado|guarda-corpo|cinto|talabarte/, 'NR-35 – Trabalho em Altura'],
+    [/elétric|eletric|choque|fiação|fiacao|quadro elétrico|tomada|cabo exposto/, 'NR-10 – Segurança em Instalações Elétricas'],
+    [/máquina|maquina|prensa|serra|torno|proteção de máquina|parte móvel/, 'NR-12 – Segurança em Máquinas e Equipamentos'],
+    [/espaço confinado|espaco confinado|tanque|galeria|silo/, 'NR-33 – Espaço Confinado'],
+    [/epi|capacete|luva|óculos de proteção|protetor auricular|máscara|bota de segurança/, 'NR-6 – Equipamento de Proteção Individual'],
+    [/ruído|ruido|barulho/, 'NR-15 – Atividades e Operações Insalubres (ruído)'],
+    [/químic|quimic|poeira|fumo|gás|gas |vapor|névoa|solvente|tinta/, 'NR-15 – Atividades e Operações Insalubres (agente químico) / NR-9'],
+    [/calor|frio|vibração|vibracao|radiação|radiacao/, 'NR-15 – Atividades e Operações Insalubres'],
+    [/biológic|biologic|vírus|virus|bactéria|fungo|mofo|esgoto|peçonhento/, 'NR-15 – Atividades e Operações Insalubres (agente biológico) / NR-32'],
+    [/ergonômic|ergonomic|postura|peso|repetitivo|mobiliário|levantamento/, 'NR-17 – Ergonomia'],
+    [/incêndio|incendio|extintor|inflamável|inflamavel|saída de emergência|rota de fuga/, 'NR-23 – Proteção Contra Incêndios'],
+    [/empilhadeira|guindaste|talha|movimentação de carga|içamento|icamento/, 'NR-11 – Transporte e Movimentação de Materiais'],
+    [/solda|trabalho a quente|maçarico|esmerilh/, 'NR-34 – Trabalho a Quente / NR-18'],
+    [/construção|construcao|obra|demolição|escavação|escavacao/, 'NR-18 – Segurança na Construção Civil'],
+    [/sinalização|sinalizacao|placa|demarcação|demarcacao/, 'NR-26 – Sinalização de Segurança'],
+    [/treinamento|capacitação|capacitacao|sem curso/, 'NR-1 – Disposições Gerais e Gerenciamento de Riscos'],
+    [/queda no mesmo nível|piso escorregadio|tropeç|tropes|organização|organizacao|limpeza/, 'NR-1 – Gerenciamento de Riscos / NR-17'],
+    [/corte|perfuração|perfuracao|prensamento|esmagamento|projeção|projecao/, 'NR-12 – Segurança em Máquinas e Equipamentos / NR-6']
+  ];
+
+  function tituloDoCampo(campo){
+    const titulos = Array.from(document.querySelectorAll('label,strong,b,p,span,div,h1,h2,h3,h4')).filter(function(el){
+      return el.children.length === 0 && el.textContent.trim().length > 1 && el.textContent.trim().length < 40;
+    });
+    let antes = '';
+    titulos.forEach(function(titulo){
+      if(titulo.compareDocumentPosition(campo) & Node.DOCUMENT_POSITION_FOLLOWING) antes = titulo.textContent.trim().toLowerCase();
+    });
+    return antes;
+  }
+
+  function enquadrar(){
+    const campos = Array.from(document.querySelectorAll('input, textarea')).filter(function(c){ return c.type !== 'hidden'; });
+    campos.forEach(function(campo, i){
+      if(!tituloDoCampo(campo).includes('enquadramento')) return;
+      if(campo.value && !campo.dataset.nrAutomatica) return;
+      let texto = '';
+      for(let j = i - 1; j >= 0; j--){
+        const titulo = tituloDoCampo(campos[j]);
+        if(titulo.includes('risco') || titulo.includes('descri')) texto += ' ' + campos[j].value.toLowerCase();
+        if(titulo.includes('enquadramento')) break;
+      }
+      const achadas = [];
+      REGRAS_NR.forEach(function(regra){
+        if(regra[0].test(texto) && !achadas.includes(regra[1])) achadas.push(regra[1]);
+      });
+      if(achadas.length){
+        campo.value = achadas.slice(0, 2).join('; ');
+        campo.dataset.nrAutomatica = 'sim';
+        campo.dispatchEvent(new Event('input', {bubbles:true}));
+        campo.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+    });
+  }
+  document.addEventListener('input', function(){ setTimeout(enquadrar, 300); });
+  document.addEventListener('change', function(){ setTimeout(enquadrar, 300); });
+  setInterval(enquadrar, 1500);
+})();
 </script></body>
 </html>
