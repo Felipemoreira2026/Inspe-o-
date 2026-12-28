@@ -1223,5 +1223,37 @@ window.desenharBarras = function(titulo, dados){
   reconstruir();
   setInterval(reconstruir, 800);
 })();
+</script><script>
+// Fotos logo depois do título da RNC
+setInterval(function(){
+  const candidatos = Array.from(document.querySelectorAll('div, section, fieldset')).filter(function(el){
+    const t = el.innerText || '';
+    return /RNC\s*0?\d+/.test(t) && t.includes('Título do desvio');
+  });
+  const blocos = candidatos.filter(function(el){
+    return !candidatos.some(function(o){ return o !== el && el.contains(o); });
+  });
+
+  blocos.forEach(function(bloco){
+    const titulo = Array.from(bloco.querySelectorAll('input')).find(function(c){
+      return (c.placeholder || '').includes('Carrinho');
+    });
+    const fotos = bloco.querySelector('.fotosNovo');
+    if(!titulo || !fotos) return;
+
+    if(titulo.nextSibling !== fotos){
+      titulo.parentNode.insertBefore(fotos, titulo.nextSibling);
+    }
+    fotos.style.display = 'block';
+    let pai = fotos.parentNode;
+    while(pai && pai !== bloco){
+      if(pai.style && pai.style.display === 'none') pai.style.display = '';
+      pai = pai.parentNode;
+    }
+    fotos.querySelectorAll('input[type="file"]').forEach(function(campo){
+      if(!campo.classList.contains('fotoCorrecao')) campo.multiple = true;
+    });
+  });
+}, 600);
 </script></body>
 </html>
