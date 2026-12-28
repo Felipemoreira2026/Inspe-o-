@@ -1672,5 +1672,44 @@ setInterval(function(){
   criarBotao();
   setInterval(criarBotao, 800);
 })();
+</script><script>
+// Cargo do inspetor e do responsável pela empresa auditada
+(function(){
+  function campoCargo(id, placeholder){
+    const area = document.createElement('div');
+    area.innerHTML =
+      '<div style="font-weight:bold;font-size:14px;color:#0d2a4a;margin:12px 0 6px">Cargo</div>' +
+      '<input type="text" id="' + id + '" placeholder="' + placeholder + '" ' +
+      'style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;box-sizing:border-box;background:#fff">';
+    return area;
+  }
+
+  function ajustar(){
+    document.querySelectorAll('div, label, h1, h2, h3, p, span').forEach(function(el){
+      if(el.children.length) return;
+      const t = el.textContent.trim();
+      if(t === 'Assinatura do responsável') el.textContent = 'Assinatura do responsável pela empresa auditada';
+      if(t === 'Nome do responsável') el.textContent = 'Nome do responsável pela empresa auditada';
+    });
+
+    const inputs = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
+    const inspetor = inputs.find(function(c){ return c.value.includes('Felipe Moreira'); });
+    if(inspetor && !document.getElementById('cargoInspetor')){
+      inspetor.parentNode.insertBefore(
+        campoCargo('cargoInspetor', 'Ex.: Técnico de Segurança do Trabalho'),
+        inspetor.nextSibling
+      );
+    }
+    const responsavel = inputs.find(function(c){ return c.placeholder === 'Nome completo'; });
+    if(responsavel && !document.getElementById('cargoResponsavel')){
+      responsavel.parentNode.insertBefore(
+        campoCargo('cargoResponsavel', 'Ex.: Gerente, Supervisor, Encarregado'),
+        responsavel.nextSibling
+      );
+    }
+  }
+  ajustar();
+  setInterval(ajustar, 800);
+})();
 </script></body>
 </html>
