@@ -1928,5 +1928,55 @@ setInterval(function(){
     campo.before(lista);
   });
 }, 700);
+</script><script>
+// Lista suspensa só no campo Risco
+const RISCOS = [
+  '⚠️ Escolher risco da lista...',
+  'FÍSICO: Ruído excessivo','FÍSICO: Calor excessivo','FÍSICO: Frio excessivo',
+  'FÍSICO: Vibração','FÍSICO: Radiação não ionizante (solda/sol)','FÍSICO: Iluminação deficiente',
+  'QUÍMICO: Poeira','QUÍMICO: Fumos metálicos','QUÍMICO: Gases e vapores',
+  'QUÍMICO: Névoa / spray químico','QUÍMICO: Produto químico sem identificação','QUÍMICO: Vazamento de produto químico',
+  'BIOLÓGICO: Vírus e bactérias','BIOLÓGICO: Fungos e mofo','BIOLÓGICO: Animais peçonhentos','BIOLÓGICO: Água contaminada / esgoto',
+  'ERGONÔMICO: Postura inadequada','ERGONÔMICO: Levantamento de peso','ERGONÔMICO: Esforço repetitivo','ERGONÔMICO: Mobiliário inadequado',
+  'ACIDENTE: Queda de altura','ACIDENTE: Queda no mesmo nível (piso escorregadio)','ACIDENTE: Queda de material / objeto',
+  'ACIDENTE: Corte / perfuração','ACIDENTE: Prensamento / esmagamento','ACIDENTE: Projeção de partículas',
+  'ACIDENTE: Máquina sem proteção','ACIDENTE: Atropelamento / colisão com veículo',
+  'ELÉTRICO: Choque elétrico','ELÉTRICO: Fiação exposta / danificada','ELÉTRICO: Quadro elétrico aberto / sem identificação',
+  'INCÊNDIO: Material inflamável mal armazenado','INCÊNDIO: Extintor vencido / obstruído','INCÊNDIO: Saída de emergência obstruída',
+  'OUTRO: Falta de EPI','OUTRO: EPI inadequado / danificado','OUTRO: Falta de sinalização de segurança',
+  'OUTRO: Falta de treinamento / capacitação','OUTRO: Espaço confinado sem controle','OUTRO: Trabalho a quente sem permissão'
+];
+const TITULOS = ['risco','enquadramento','ação corretiva','responsável','prazo','descrição','local','observação','observações'];
+setInterval(function(){
+  const titulos = Array.from(document.querySelectorAll('label,strong,b,p,span,div,h1,h2,h3,h4')).filter(function(el){
+    return el.children.length === 0 && TITULOS.includes(el.textContent.trim().toLowerCase());
+  });
+  document.querySelectorAll('input, textarea').forEach(function(campo){
+    if(campo.dataset.listaRiscos || campo.type === 'hidden') return;
+    let tituloAntes = null;
+    titulos.forEach(function(titulo){
+      if(titulo.compareDocumentPosition(campo) & Node.DOCUMENT_POSITION_FOLLOWING) tituloAntes = titulo;
+    });
+    if(!tituloAntes || tituloAntes.textContent.trim().toLowerCase() !== 'risco') return;
+    campo.dataset.listaRiscos = 'sim';
+    const lista = document.createElement('select');
+    lista.className = 'lista-riscos';
+    lista.style.cssText = 'display:block;width:100%;margin:6px 0;padding:12px;border:1px solid #999;border-radius:8px;font-size:15px;background:#fff';
+    RISCOS.forEach(function(risco){
+      const opcao = document.createElement('option');
+      opcao.textContent = risco;
+      opcao.value = risco;
+      lista.appendChild(opcao);
+    });
+    lista.onchange = function(){
+      if(lista.selectedIndex === 0) return;
+      campo.value = campo.value ? campo.value + '; ' + lista.value : lista.value;
+      campo.dispatchEvent(new Event('input', {bubbles:true}));
+      campo.dispatchEvent(new Event('change', {bubbles:true}));
+      lista.selectedIndex = 0;
+    };
+    campo.before(lista);
+  });
+}, 700);
 </script></body>
 </html>
