@@ -1978,5 +1978,24 @@ setInterval(function(){
     campo.before(lista);
   });
 }, 700);
+</script><script>
+// Limpar listas de risco dos campos errados
+setInterval(function(){
+  const TITULOS_LIMPEZA = ['risco','enquadramento','ação corretiva','responsável','prazo','descrição','local','observação','observações'];
+  const titulos = Array.from(document.querySelectorAll('label,strong,b,p,span,div,h1,h2,h3,h4')).filter(function(el){
+    return el.children.length === 0 && TITULOS_LIMPEZA.includes(el.textContent.trim().toLowerCase());
+  });
+  const jaTem = new Set();
+  document.querySelectorAll('select').forEach(function(lista){
+    if(!lista.textContent.includes('Escolher risco')) return;
+    let tituloAntes = null;
+    titulos.forEach(function(titulo){
+      if(titulo.compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING) tituloAntes = titulo;
+    });
+    const ehRisco = tituloAntes && tituloAntes.textContent.trim().toLowerCase() === 'risco';
+    if(!ehRisco || jaTem.has(tituloAntes)){ lista.remove(); return; }
+    jaTem.add(tituloAntes);
+  });
+}, 500);
 </script></body>
 </html>
