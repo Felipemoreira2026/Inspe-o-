@@ -1524,5 +1524,21 @@ setInterval(function(){
   border-radius:8px !important;
   margin-top:8px !important;
 }
-</style></body>
+</style><script>
+// Fotos depois do título em todas as RNCs
+setInterval(function(){
+  const titulos = Array.from(document.querySelectorAll('input')).filter(function(c){
+    return (c.placeholder || '').includes('Carrinho');
+  });
+  const caixas = Array.from(document.querySelectorAll('.fotosNovo'));
+  titulos.forEach(function(titulo, i){
+    const fotos = caixas[i];
+    if(!fotos) return;
+    if(titulo.nextSibling !== fotos){
+      titulo.parentNode.insertBefore(fotos, titulo.nextSibling);
+    }
+    fotos.style.display = 'block';
+  });
+}, 600);
+</script></body>
 </html>
