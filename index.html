@@ -1020,5 +1020,69 @@ window.desenharBarras = function(titulo, dados){
   montar();
   setInterval(montar, 700);
 })();
+</script><script>
+// Campos de foto simétricos e seleção de várias fotos
+(function(){
+  function estilizar(){
+    document.querySelectorAll('input[type="file"][accept*="image"]').forEach(function(campo){
+      if(!campo.classList.contains('fotoCorrecao')) campo.multiple = true;
+      campo.style.cssText = 'width:100%;font-size:12px';
+    });
+
+    document.querySelectorAll('.areaParesFotos').forEach(function(area){
+      const pares = [area.children[0]].concat(Array.from(area.querySelectorAll('.parFotosRNC')));
+      pares.forEach(function(par){
+        if(!par || !par.children[1]) return;
+        par.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;margin-top:12px;font-family:Arial,sans-serif';
+        Array.from(par.children).forEach(function(coluna, i){
+          coluna.style.cssText = 'min-width:0;border:2px dashed ' + (i === 0 ? '#93c5fd' : '#86efac') +
+            ';background:#fff;border-radius:10px;padding:9px;min-height:190px;box-sizing:border-box;position:relative;overflow:hidden';
+          const rotulo = coluna.querySelector('div');
+          if(rotulo) rotulo.style.cssText = 'font-weight:bold;font-size:12px;white-space:nowrap;margin-bottom:7px;color:' + (i === 0 ? '#0d2a4a' : '#166534');
+        });
+      });
+
+      // Foto dentro do campo, mesmo tamanho dos dois lados
+      area.querySelectorAll('img').forEach(function(img){
+        img.style.cssText = 'width:100% !important;height:125px !important;max-width:100% !important;object-fit:cover;display:block;margin-top:8px;border-radius:8px';
+      });
+    });
+
+    // Prévia que o app joga pra fora, traz pra dentro do campo do desvio
+    document.querySelectorAll('img').forEach(function(img){
+      if(img.closest('#cabecalhoSesi') || img.closest('.areaParesFotos')) return;
+      if(!img.src.startsWith('blob:') && !img.src.startsWith('data:image')) return;
+      const area = document.querySelector('.areaParesFotos');
+      if(area && area.children[0] && area.children[0].children[0]){
+        area.children[0].children[0].appendChild(img);
+      }
+    });
+  }
+  estilizar();
+  setInterval(estilizar, 700);
+
+  // Várias fotos de uma vez: cada extra ganha seu par com correção
+  document.addEventListener('change', function(e){
+    const campo = e.target;
+    if(!campo || campo.type !== 'file' || campo.classList.contains('fotoCorrecao')) return;
+    if(!campo.files || campo.files.length < 2) return;
+    const area = campo.closest('.areaParesFotos');
+    if(!area) return;
+    const botao = area.querySelector('button');
+    const extras = Array.from(campo.files).slice(1);
+    extras.forEach(function(arquivo){
+      if(botao) adicionarParFoto(botao);
+      const pares = area.querySelectorAll('.parFotosRNC');
+      const novoCampo = pares[pares.length - 1].querySelector('input[type="file"]');
+      try{
+        const transferencia = new DataTransfer();
+        transferencia.items.add(arquivo);
+        novoCampo.files = transferencia.files;
+        novoCampo.dispatchEvent(new Event('change', {bubbles:true}));
+      }catch(erro){}
+    });
+    setTimeout(estilizar, 300);
+  });
+})();
 </script></body>
 </html>
