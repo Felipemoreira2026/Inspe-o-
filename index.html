@@ -1567,5 +1567,58 @@ setInterval(function(){
     }
   });
 }, 700);
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+// Botão compartilhar relatório
+(function(){
+  async function compartilhar(){
+    const esconder = document.querySelectorAll('.naoImprimir, .fotosNovo input[type="file"], #botaoCompartilhar');
+    esconder.forEach(function(el){ el.style.visibility = 'hidden'; });
+    try{
+      const blob = await html2pdf().set({
+        margin: 8,
+        filename: 'relatorio-inspecao.pdf',
+        image: {type:'jpeg', quality:0.92},
+        html2canvas: {scale:2, useCORS:true},
+        jsPDF: {unit:'mm', format:'a4', orientation:'portrait'}
+      }).from(document.body).outputPdf('blob');
+      const arquivo = new File([blob], 'relatorio-inspecao.pdf', {type:'application/pdf'});
+      if(navigator.canShare && navigator.canShare({files:[arquivo]})){
+        await navigator.share({
+          files: [arquivo],
+          title: 'Relatório de Inspeção',
+          text: 'Segue relatório de inspeção com as RNCs para correção.'
+        });
+      } else {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'relatorio-inspecao.pdf';
+        link.click();
+        alert('PDF baixado. Anexe ele no e-mail para a empresa.');
+      }
+    } catch(erro){
+      if(erro && erro.name !== 'AbortError') alert('Não consegui gerar o PDF para compartilhar.');
+    } finally {
+      esconder.forEach(function(el){ el.style.visibility = ''; });
+    }
+  }
+
+  function criarBotao(){
+    if(document.getElementById('botaoCompartilhar')) return;
+    const baixar = Array.from(document.querySelectorAll('button')).find(function(b){
+      return b.textContent.includes('Baixar');
+    });
+    if(!baixar) return;
+    const botao = document.createElement('button');
+    botao.id = 'botaoCompartilhar';
+    botao.type = 'button';
+    botao.textContent = '📤 Compartilhar relatório';
+    botao.style.cssText = 'width:100%;padding:15px;margin-top:10px;border:0;border-radius:9px;background:#166534;color:#fff;font-weight:bold;font-size:16px';
+    botao.onclick = compartilhar;
+    baixar.parentNode.insertBefore(botao, baixar.nextSibling);
+  }
+  criarBotao();
+  setInterval(criarBotao, 800);
+})();
 </script></body>
 </html>
