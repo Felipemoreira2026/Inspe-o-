@@ -1835,5 +1835,27 @@ setInterval(function(){
     botao.after(excluir);
   });
 }, 600);
+</script><script>
+// Clicar na foto exclui
+setInterval(function(){
+  document.querySelectorAll('button').forEach(function(botao){
+    if(botao.textContent.includes('Excluir esta foto')) botao.remove();
+  });
+  document.querySelectorAll('img').forEach(function(foto){
+    if(foto.dataset.cliqueExcluir) return;
+    const fonte = foto.getAttribute('src') || '';
+    if(!fonte.startsWith('data:') && !fonte.startsWith('blob:')) return;
+    foto.dataset.cliqueExcluir = 'sim';
+    foto.title = 'Toque para excluir esta foto';
+    foto.style.cursor = 'pointer';
+    foto.addEventListener('click', function(){
+      if(!confirm('Excluir esta foto da RNC?')) return;
+      const caixa = foto.parentElement;
+      foto.remove();
+      if(caixa && caixa.children.length === 0) caixa.remove();
+      document.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+  });
+}, 600);
 </script></body>
 </html>
