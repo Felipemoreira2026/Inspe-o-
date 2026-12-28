@@ -1084,5 +1084,144 @@ window.desenharBarras = function(titulo, dados){
     setTimeout(estilizar, 300);
   });
 })();
+</script><script>
+// Reconstruir fotos do zero: simétricas, várias de uma vez
+(function(){
+  function caixa(rotulo, cor, borda, marca){
+    const div = document.createElement('div');
+    div.style.cssText = 'min-width:0;border:2px dashed ' + borda + ';background:#fff;border-radius:10px;padding:9px;height:205px;box-sizing:border-box;position:relative;overflow:hidden';
+    div.innerHTML =
+      (marca ? '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><span style="transform:rotate(-18deg);font-size:19px;font-weight:900;letter-spacing:2px;color:rgba(22,101,52,0.15);text-align:center;line-height:1.3">FOTO DA<br>CORREÇÃO</span></div>' : '') +
+      '<div style="position:relative;font-weight:bold;font-size:12px;white-space:nowrap;color:' + cor + ';margin-bottom:7px">' + rotulo + '</div>';
+    const previa = document.createElement('img');
+    previa.alt = rotulo;
+    previa.style.cssText = 'position:relative;width:100% !important;height:112px !important;max-width:100% !important;object-fit:cover;display:none;border-radius:8px;margin-top:8px';
+    div.appendChild(previa);
+    div._previa = previa;
+    return div;
+  }
+
+  function ligarPrevia(campo, caixaDiv){
+    campo.addEventListener('change', function(){
+      if(campo.files && campo.files[0]){
+        caixaDiv._previa.src = URL.createObjectURL(campo.files[0]);
+        caixaDiv._previa.style.display = 'block';
+      }
+    });
+  }
+
+  function novoPar(container, campoDesvio){
+    const par = document.createElement('div');
+    par.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;font-family:Arial,sans-serif';
+    const esquerda = caixa('Foto do desvio', '#0d2a4a', '#93c5fd', false);
+    const direita = caixa('Foto da correção', '#166534', '#86efac', true);
+    if(!campoDesvio){
+      campoDesvio = document.createElement('input');
+      campoDesvio.type = 'file';
+      campoDesvio.accept = 'image/*';
+      campoDesvio.className = 'fotoDesvioExtra';
+    }
+    campoDesvio.multiple = true;
+    campoDesvio.style.cssText = 'position:relative;width:100%;font-size:12px';
+    esquerda.insertBefore(campoDesvio, esquerda._previa);
+    ligarPrevia(campoDesvio, esquerda);
+
+    const campoCorrecao = document.createElement('input');
+    campoCorrecao.type = 'file';
+    campoCorrecao.accept = 'image/*';
+    campoCorrecao.className = 'fotoCorrecao';
+    campoCorrecao.style.cssText = 'position:relative;width:100%;font-size:12px';
+    direita.insertBefore(campoCorrecao, direita._previa);
+    ligarPrevia(campoCorrecao, direita);
+
+    par.appendChild(esquerda);
+    par.appendChild(direita);
+    container.insertBefore(par, container._botao);
+    return campoDesvio;
+  }
+
+  function blocosRNC(){
+    const candidatos = Array.from(document.querySelectorAll('div, section, fieldset')).filter(function(el){
+      const t = el.innerText || '';
+      return /RNC\s*0?\d+/.test(t) && t.includes('Título do desvio');
+    });
+    return candidatos.filter(function(el){
+      return !candidatos.some(function(o){ return o !== el && el.contains(o); });
+    });
+  }
+
+  function reconstruir(){
+    blocosRNC().forEach(function(bloco){
+      if(bloco.dataset.fotosNovo) return;
+      const original = Array.from(bloco.querySelectorAll('input[type="file"]')).find(function(c){
+        return !c.classList.contains('fotoCorrecao') && !c.classList.contains('fotoDesvioExtra') &&
+          !(c.accept && c.accept.includes('json'));
+      });
+      if(!original) return;
+      bloco.dataset.fotosNovo = 'sim';
+
+      const container = document.createElement('div');
+      container.className = 'fotosNovo';
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.textContent = '+ Adicionar outra foto';
+      botao.style.cssText = 'width:100%;padding:12px;margin-top:12px;border:0;border-radius:9px;background:#f58220;color:#fff;font-weight:bold;font-size:15px';
+      botao.onclick = function(){ novoPar(container); };
+      container.appendChild(botao);
+      container._botao = botao;
+
+      // Entra logo depois do título do desvio
+      const titulo = Array.from(bloco.querySelectorAll('input')).find(function(c){
+        return (c.placeholder || '').includes('Carrinho');
+      });
+      const referencia = titulo ? (titulo.closest('div') || titulo) : null;
+      if(referencia && referencia.parentNode){
+        referencia.parentNode.insertBefore(container, referencia.nextSibling);
+      } else {
+        bloco.appendChild(container);
+      }
+
+      novoPar(container, original);
+
+      // Esconde os remendos antigos duplicados
+      bloco.querySelectorAll('.areaParesFotos, .parFotosRNC').forEach(function(el){
+        if(!container.contains(el)) el.style.display = 'none';
+      });
+      Array.from(bloco.querySelectorAll('button')).forEach(function(b){
+        if(b !== botao && b.textContent.includes('Adicionar outra foto')) b.style.display = 'none';
+      });
+      Array.from(bloco.querySelectorAll('label, div')).forEach(function(el){
+        if(container.contains(el)) return;
+        const t = (el.innerText || '').trim();
+        if((t === 'Foto do desvio' || t === 'Foto da correção') && !el.querySelector('input')){
+          el.style.display = 'none';
+        }
+      });
+      bloco.querySelectorAll('img').forEach(function(img){
+        if(!container.contains(img) && (img.src.startsWith('blob:') || img.src.startsWith('data:image'))){
+          img.style.display = 'none';
+        }
+      });
+
+      // Várias fotos de uma vez viram pares novos
+      container.addEventListener('change', function(e){
+        const campo = e.target;
+        if(!campo || campo.type !== 'file' || campo.classList.contains('fotoCorrecao')) return;
+        if(!campo.files || campo.files.length < 2) return;
+        Array.from(campo.files).slice(1).forEach(function(arquivo){
+          const novoCampo = novoPar(container);
+          try{
+            const transferencia = new DataTransfer();
+            transferencia.items.add(arquivo);
+            novoCampo.files = transferencia.files;
+            novoCampo.dispatchEvent(new Event('change', {bubbles:true}));
+          }catch(erro){}
+        });
+      });
+    });
+  }
+  reconstruir();
+  setInterval(reconstruir, 800);
+})();
 </script></body>
 </html>
