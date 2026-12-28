@@ -1300,5 +1300,31 @@ setInterval(function(){
     previa.style.cssText = 'position:relative;z-index:2;width:100% !important;height:112px !important;max-width:100% !important;object-fit:cover;display:block;border-radius:8px;margin-top:8px';
   });
 })();
+</script><script>
+// Recolocar botão de anexar na foto do desvio
+setInterval(function(){
+  document.querySelectorAll('.fotosNovo').forEach(function(container){
+    Array.from(container.children).forEach(function(par){
+      if(!par.children || par.children.length < 2) return;
+      const esquerda = par.children[0];
+      let campo = esquerda.querySelector('input[type="file"]');
+      if(!campo){
+        campo = document.createElement('input');
+        campo.type = 'file';
+        campo.accept = 'image/*';
+        campo.multiple = true;
+        campo.className = 'fotoDesvioExtra';
+        const rotulo = esquerda.querySelector('div');
+        if(rotulo && rotulo.nextSibling){
+          esquerda.insertBefore(campo, rotulo.nextSibling);
+        } else {
+          esquerda.appendChild(campo);
+        }
+      }
+      campo.multiple = true;
+      campo.style.cssText = 'position:relative;z-index:2;width:100%;font-size:12px;color:transparent;display:block';
+    });
+  });
+}, 600);
 </script></body>
 </html>
