@@ -1997,5 +1997,43 @@ setInterval(function(){
     jaTem.add(tituloAntes);
   });
 }, 500);
+</script><script>
+// Esconder botões e lista de risco no PDF
+(function(){
+  const estilo = document.createElement('style');
+  estilo.textContent = '@media print { .ocultar-no-pdf { display:none !important; } }';
+  document.head.appendChild(estilo);
+
+  function marcar(){
+    document.querySelectorAll('select').forEach(function(lista){
+      if(lista.textContent.includes('Escolher risco')) lista.classList.add('ocultar-no-pdf');
+    });
+    document.querySelectorAll('button').forEach(function(botao){
+      const texto = botao.textContent.trim().toLowerCase();
+      if(texto.includes('apagar assinatura') || texto.includes('adicionar outra foto') ||
+         texto.includes('excluir esta rnc') || texto.includes('excluir esta inspeção') ||
+         texto.includes('salvar inspeção')){
+        botao.classList.add('ocultar-no-pdf');
+      }
+    });
+  }
+  setInterval(marcar, 500);
+
+  document.addEventListener('click', function(evento){
+    const botao = evento.target.closest('button');
+    if(!botao) return;
+    const texto = botao.textContent.toLowerCase();
+    if(!texto.includes('pdf') && !texto.includes('baixar') && !texto.includes('gerar') && !texto.includes('imprimir')) return;
+    marcar();
+    const escondidos = [];
+    document.querySelectorAll('.ocultar-no-pdf').forEach(function(el){
+      escondidos.push([el, el.style.display]);
+      el.style.display = 'none';
+    });
+    setTimeout(function(){
+      escondidos.forEach(function(par){ par[0].style.display = par[1]; });
+    }, 5000);
+  }, true);
+})();
 </script></body>
 </html>
