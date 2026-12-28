@@ -1711,5 +1711,36 @@ setInterval(function(){
   ajustar();
   setInterval(ajustar, 800);
 })();
+</script><script>
+// Corrigir cargos das assinaturas
+setInterval(function(){
+  const nomes = Array.from(document.querySelectorAll('input')).filter(function(c){
+    return c.placeholder === 'Nome completo';
+  });
+  const inspetor = nomes[0];
+  const responsavel = nomes[1];
+  if(!inspetor) return;
+
+  // Cargo do inspetor já preenchido
+  let cargoInspetor = document.getElementById('cargoInspetor') ||
+                      document.getElementById('cargoResponsavel');
+  if(cargoInspetor && cargoInspetor.parentNode){
+    if(inspetor.nextSibling !== cargoInspetor.parentNode){
+      inspetor.parentNode.insertBefore(cargoInspetor.parentNode, inspetor.nextSibling);
+    }
+    cargoInspetor.placeholder = 'Cargo do inspetor';
+    if(!cargoInspetor.value) cargoInspetor.value = 'Técnico de Segurança do Trabalho';
+  }
+
+  // Cargo do responsável embaixo do nome dele
+  if(responsavel && !document.getElementById('cargoResponsavel2')){
+    const area = document.createElement('div');
+    area.innerHTML =
+      '<div style="font-weight:bold;font-size:14px;color:#0d2a4a;margin:12px 0 6px">Cargo</div>' +
+      '<input type="text" id="cargoResponsavel2" placeholder="Ex.: Gerente, Supervisor, Encarregado" ' +
+      'style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;box-sizing:border-box;background:#fff">';
+    responsavel.parentNode.insertBefore(area, responsavel.nextSibling);
+  }
+}, 700);
 </script></body>
 </html>
