@@ -1781,5 +1781,19 @@ setInterval(function(){
     else campo.remove();
   });
 }, 400);
+</script><script>
+// Parar piscadeira do cargo
+setInterval(function(){
+  const linkado = Array.from(document.querySelectorAll('input')).find(function(campo){
+    return campo.value === 'Técnico de Segurança do Trabalho';
+  });
+  if(linkado) linkado.id = 'cargoInspetor';
+  if(!document.getElementById('cargoResponsavel')){
+    const escondido = document.createElement('input');
+    escondido.type = 'hidden';
+    escondido.id = 'cargoResponsavel';
+    document.body.appendChild(escondido);
+  }
+}, 250);
 </script></body>
 </html>
